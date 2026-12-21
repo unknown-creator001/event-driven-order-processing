@@ -17,12 +17,8 @@ public class OrderService {
     /** Never send to Kafka inside this request. Write an outbox row in the SAME transaction. */
     @Transactional
     public OrderView submit(String ref){
-        UUID id=UUID.randomUUID();
-        OrderEvent event=OrderEvent.accepted(id);
-        jdbc.update("insert into orders(id,reference,status) values (?,?,'ACCEPTED')",id,ref);
-        jdbc.update("insert into outbox(id,order_id,payload) values (?,?,?)",
-                event.eventId(),id,json.writeValueAsString(event));
-        return new OrderView(id,ref,"ACCEPTED");
+        // TODO: Insert order and serialized outbox record in one transaction.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 
     @Transactional(readOnly=true)

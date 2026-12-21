@@ -26,24 +26,7 @@ public class OutboxRelay {
 
     @Transactional
     public int publishPending(){
-        // SKIP LOCKED prevents two relay workers claiming the same pending row.
-        // A bounded batch and a bounded send deadline limit lock duration.
-        List<Pending> batch=jdbc.query("""
-                select id,order_id,payload from outbox where published_at is null
-                order by created_at,id limit 10 for update skip locked
-                """,(rs,n)->new Pending(rs.getObject("id",UUID.class),rs.getObject("order_id",UUID.class),rs.getString("payload")));
-        for(Pending event:batch){
-            try{
-                kafka.send(topic,event.orderId().toString(),event.payload()).get(10,TimeUnit.SECONDS);
-            }catch(InterruptedException e){
-                Thread.currentThread().interrupt();
-                throw new IllegalStateException("Relay interrupted; retry later.",e);
-            }catch(Exception e){
-                // Roll back marks. Some earlier sends may already have reached Kafka.
-                throw new IllegalStateException("Broker did not confirm publication; retry later.",e);
-            }
-            jdbc.update("update outbox set published_at=now() where id=?",event.id());
-        }
-        return batch.size();
+        // TODO: Claim bounded pending rows with SKIP LOCKED, await broker acknowledgment, mark published.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 }

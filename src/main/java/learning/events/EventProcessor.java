@@ -15,12 +15,7 @@ public class EventProcessor {
 
     @Transactional
     public void process(OrderEvent event){
-        int inserted=jdbc.update("insert into processed_events(event_id) values (?) on conflict do nothing",event.eventId());
-        if(inserted==0)return; // Duplicate delivery: already processed, acknowledge safely.
-        int updated=jdbc.update("update orders set status='PROCESSED' where id=?",event.orderId());
-        if(updated!=1)throw new IllegalStateException("Order does not exist yet.");
-        // A business-level unique order ID also prevents duplicate fulfillment jobs.
-        jdbc.update("insert into fulfillment_jobs(order_id) values (?) on conflict do nothing",event.orderId());
-        // If either write fails, the inbox marker rolls back so retry is possible.
+        // TODO: Claim event ID, skip duplicates, update order and insert fulfillment job atomically.
+        throw new UnsupportedOperationException("TODO implementation");
     }
 }
