@@ -1,0 +1,25 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      # Local teaching database only; never reuse these demo credentials in production.
+      POSTGRES_DB: events
+      POSTGRES_USER: learner
+      POSTGRES_PASSWORD: learning_only
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U learner -d events"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  kafka:
+    # Single-broker KRaft mode for local learning. Default listener is localhost:9092.
+    image: apache/kafka:4.0.2
+    ports:
+      - "127.0.0.1:9092:9092"
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 8s
+      retries: 20
